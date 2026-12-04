@@ -390,6 +390,13 @@ func main() {
 		_ = json.NewEncoder(w).Encode(eng.stateSnapshot())
 	})
 
+	if runtime.GOOS == "windows" {
+		targetURL := *serverURL
+		if targetURL == "" {
+			targetURL = fmt.Sprintf("http://127.0.0.1:%d", *port)
+		}
+		go runWindowsGUI(targetURL)
+	}
 	addr := fmt.Sprintf(":%d", *port)
 	log.Printf("Stream client listening on %s (server-url=%s local-only=%v)", addr, *serverURL, *localOnly)
 	log.Fatal(http.ListenAndServe(addr, mux))
